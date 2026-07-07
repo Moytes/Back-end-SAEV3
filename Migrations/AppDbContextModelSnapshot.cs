@@ -1171,6 +1171,10 @@ namespace SIAEV2.Migrations
                         .HasColumnType("text")
                         .HasColumnName("photo_url");
 
+                    b.Property<int?>("SchoolId")
+                        .HasColumnType("integer")
+                        .HasColumnName("school_id");
+
                     b.Property<int>("Sexo")
                         .HasColumnType("integer")
                         .HasColumnName("sexo");
@@ -1190,22 +1194,14 @@ namespace SIAEV2.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_student_curp");
 
+                    b.HasIndex("SchoolId")
+                        .HasDatabaseName("ix_student_school_id");
+
                     b.HasIndex("UserId")
                         .IsUnique()
                         .HasDatabaseName("ix_student_user_id");
 
                     b.ToTable("student", (string)null);
-                });
-
-            modelBuilder.Entity("Models.DB.Student", b =>
-                {
-                    b.HasOne("Models.DB.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.SetNull)
-                        .HasConstraintName("fk_student_user_user_id");
-
-                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Models.DB.StudentAttentionAreas", b =>
@@ -1880,6 +1876,25 @@ namespace SIAEV2.Migrations
                         .HasConstraintName("fk_school_zone_academy_subscription_academy_subscription_id");
 
                     b.Navigation("AcademySubscription");
+                });
+
+            modelBuilder.Entity("Models.DB.Student", b =>
+                {
+                    b.HasOne("Models.DB.School", "School")
+                        .WithMany()
+                        .HasForeignKey("SchoolId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_student_school_school_id");
+
+                    b.HasOne("Models.DB.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_student_user_user_id");
+
+                    b.Navigation("School");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Models.DB.StudentAttentionAreas", b =>
