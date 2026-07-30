@@ -105,26 +105,26 @@ namespace SIAEV2.Migrations
                         new
                         {
                             Id = 1,
-                            CVE = "APRENDIZAJE",
-                            Name = "Aprendizaje"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            CVE = "PSICOLOGIA",
-                            Name = "Psicología"
-                        },
-                        new
-                        {
-                            Id = 3,
                             CVE = "COMUNICACION",
                             Name = "Comunicación"
                         },
                         new
                         {
+                            Id = 2,
+                            CVE = "ATENCION",
+                            Name = "Atención"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CVE = "CONDUCTA",
+                            Name = "Conducta"
+                        },
+                        new
+                        {
                             Id = 4,
-                            CVE = "TRABAJO_SOCIAL",
-                            Name = "Trabajo Social"
+                            CVE = "APRENDIZAJE",
+                            Name = "Aprendizaje"
                         });
                 });
 
@@ -922,18 +922,6 @@ namespace SIAEV2.Migrations
                         },
                         new
                         {
-                            Id = 2,
-                            Clave = "SUPERVISOR",
-                            Nombre = "Supervisor de zona"
-                        },
-                        new
-                        {
-                            Id = 3,
-                            Clave = "DIRECTOR_USAER",
-                            Nombre = "Director de USAER"
-                        },
-                        new
-                        {
                             Id = 4,
                             Clave = "ESPECIALISTA_COM",
                             Nombre = "Especialista en Comunicación"
@@ -952,12 +940,6 @@ namespace SIAEV2.Migrations
                         },
                         new
                         {
-                            Id = 7,
-                            Clave = "TRABAJO_SOCIAL",
-                            Nombre = "Trabajo Social"
-                        },
-                        new
-                        {
                             Id = 8,
                             Clave = "DOCENTE",
                             Nombre = "Docente de grupo regular"
@@ -967,12 +949,6 @@ namespace SIAEV2.Migrations
                             Id = 9,
                             Clave = "TUTOR",
                             Nombre = "Padre / tutor"
-                        },
-                        new
-                        {
-                            Id = 10,
-                            Clave = "ALUMNO",
-                            Nombre = "Alumno (autoservicio)"
                         });
                 });
 
