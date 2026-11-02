@@ -14,8 +14,10 @@ public class AuthController(
     IStudentRepositorie studentRepositorie,
     IPasswordHashService passwordHashService,
     IJWTService jwtService,
+    IPasswordResetService passwordResetService,
     IConfiguration configuration) : ControllerBase
 {
+    private readonly IPasswordResetService _passwordResetService = passwordResetService;
     private readonly IUserRepositorie _userRepositorie = userRepositorie;
     private readonly IStudentRepositorie _studentRepositorie = studentRepositorie;
     private readonly IPasswordHashService _passwordHashService = passwordHashService;
@@ -200,6 +202,59 @@ public class AuthController(
 
         return Ok("Contraseña actualizada correctamente.");
     }
+
+    // ====================================================================
+    // RECUPERACIÓN DE CONTRASEÑA (RQF04)
+    // ====================================================================
+
+    /// <summary>
+    /// Envía un código temporal al correo. Responde igual exista o no la cuenta,
+    /// para no permitir averiguar qué correos están registrados.
+    /// </summary>
+    [HttpPost("password/forgot")]
+    [AllowAnonymous]
+    public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        await _passwordResetService.RequestCode(request.Email, cancellationToken);
+
+        return Ok(new
+        {
+            message = "Si el correo está registrado, recibirás un código para restablecer tu contraseña.",
+            expiresInMinutes = _passwordResetService.CodeExpirationMinutes
+        });
+    }
+
+    [HttpPost("password/verify")]
+    [AllowAnonymous]
+    public async Task<IActionResult> VerifyResetCode([FromBody] VerifyResetCodeRequest request)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        if (!await _passwordResetService.VerifyCode(request.Email, request.Code))
+            return BadRequest(InvalidResetCodeMessage);
+
+        return Ok("Código verificado.");
+    }
+
+    [HttpPost("password/reset")]
+    [AllowAnonymous]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest request)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        if (!await _passwordResetService.ResetPassword(request.Email, request.Code, request.NewPassword))
+            return BadRequest(InvalidResetCodeMessage);
+
+        return Ok("Contraseña restablecida correctamente.");
+    }
+
+    private const string InvalidResetCodeMessage =
+        "El código no es válido, ya fue utilizado o expiró. Solicita uno nuevo.";
 
     [HttpGet("HealthCheck")]
     [AllowAnonymous]

@@ -48,6 +48,8 @@ public class AppDbContext : DbContext
 
     public DbSet<DocenteObservacion> DocenteObservacion { get; set; }
 
+    public DbSet<PasswordResetCode> PasswordResetCode { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -136,6 +138,18 @@ public class AppDbContext : DbContext
                 .WithMany()
                 .HasForeignKey(o => o.SchoolYearId)
                 .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<PasswordResetCode>(e =>
+        {
+            e.ToTable("password_reset_codes");
+            e.Property(c => c.CreatedAt).HasDefaultValueSql("NOW()");
+            e.HasIndex(c => new { c.UserId, c.CreatedAt })
+                .HasDatabaseName("ix_password_reset_codes_user_id_created_at");
+            e.HasOne(c => c.User)
+                .WithMany()
+                .HasForeignKey(c => c.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         // ====================================================================
