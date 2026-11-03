@@ -1,5 +1,6 @@
 using Dapper;
 using Data;
+using Hubs;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
@@ -83,6 +84,9 @@ builder.Services.AddCors(options =>
 builder.Services.AddScoped<IPasswordHashService, PasswordHashService>();
 builder.Services.AddScoped<IJWTService, JWTService>();
 builder.Services.AddScoped<IStudentReportPdfService, StudentReportPdfService>();
+builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.SectionName));
+builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
+builder.Services.AddScoped<IPasswordResetService, PasswordResetService>();
 
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
@@ -90,6 +94,9 @@ builder.Services.AddScoped<IUserRepositorie, UserRepositorie>();
 builder.Services.AddScoped<IAdminCatalogRepositorie, AdminCatalogRepositorie>();
 builder.Services.AddScoped<IStudentRepositorie, StudentRepositorie>();
 builder.Services.AddScoped<IStudentSupportRepositorie, StudentSupportRepositorie>();
+builder.Services.AddScoped<IChatRepositorie, ChatRepositorie>();
+
+builder.Services.AddSignalR();
 
 // ====================================================================
 // CONFIGURACIÓN JWT
@@ -122,6 +129,11 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
                 if (string.IsNullOrEmpty(token))
                     token = context.Request.Cookies["jwt"];
+
+                // Los WebSockets del navegador no pueden mandar headers: SignalR envía el
+                // JWT como ?access_token=, que solo se acepta en la ruta del hub.
+                if (string.IsNullOrEmpty(token) && context.HttpContext.Request.Path.StartsWithSegments(ChatHub.Path))
+                    token = context.Request.Query["access_token"];
 
                 if (!string.IsNullOrEmpty(token))
                     context.Token = token;
@@ -191,6 +203,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<ChatHub>(ChatHub.Path);
 
 app.MapGet("/", () => app.Environment.IsDevelopment()
         ? Results.Redirect("/scalar/v1")

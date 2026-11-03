@@ -48,6 +48,11 @@ public class AppDbContext : DbContext
 
     public DbSet<DocenteObservacion> DocenteObservacion { get; set; }
 
+    public DbSet<PasswordResetCode> PasswordResetCode { get; set; }
+
+    public DbSet<ChatChannel> ChatChannel { get; set; }
+    public DbSet<ChatMessage> ChatMessage { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -136,6 +141,59 @@ public class AppDbContext : DbContext
                 .WithMany()
                 .HasForeignKey(o => o.SchoolYearId)
                 .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<PasswordResetCode>(e =>
+        {
+            e.ToTable("password_reset_codes");
+            e.Property(c => c.CreatedAt).HasDefaultValueSql("NOW()");
+            e.HasIndex(c => new { c.UserId, c.CreatedAt })
+                .HasDatabaseName("ix_password_reset_codes_user_id_created_at");
+            e.HasOne(c => c.User)
+                .WithMany()
+                .HasForeignKey(c => c.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ChatChannel>(e =>
+        {
+            e.ToTable("chat_channels");
+            e.Property(c => c.Kind).HasMaxLength(30);
+            e.Property(c => c.CreatedAt).HasDefaultValueSql("NOW()");
+            e.HasIndex(c => new { c.StudentId, c.DocenteId, c.CounterpartId })
+                .IsUnique()
+                .HasDatabaseName("ux_chat_channels_student_docente_counterpart");
+            e.HasIndex(c => c.DocenteId).HasDatabaseName("ix_chat_channels_docente_id");
+            e.HasIndex(c => c.CounterpartId).HasDatabaseName("ix_chat_channels_counterpart_id");
+            e.HasOne(c => c.Student)
+                .WithMany()
+                .HasForeignKey(c => c.StudentId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(c => c.Docente)
+                .WithMany()
+                .HasForeignKey(c => c.DocenteId)
+                .OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(c => c.Counterpart)
+                .WithMany()
+                .HasForeignKey(c => c.CounterpartId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<ChatMessage>(e =>
+        {
+            e.ToTable("chat_messages");
+            e.Property(m => m.Text).HasMaxLength(2000);
+            e.Property(m => m.CreatedAt).HasDefaultValueSql("NOW()");
+            e.HasIndex(m => new { m.ChannelId, m.Id })
+                .HasDatabaseName("ix_chat_messages_channel_id_id");
+            e.HasOne(m => m.Channel)
+                .WithMany()
+                .HasForeignKey(m => m.ChannelId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(m => m.Sender)
+                .WithMany()
+                .HasForeignKey(m => m.SenderId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         // ====================================================================
