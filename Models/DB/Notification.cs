@@ -7,6 +7,8 @@ public class Notification
     public string? Message { get; set; }
     public NotificationType Type { get; set; } = NotificationType.INFO;
     public bool Read { get; set; }
+    public DateTime? ReadAt { get; set; }
+    public long? FeedbackId { get; set; }
     public string? DestinationUrl { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

@@ -274,7 +274,7 @@ public class StudentReportPdfService(IDbConnection dbConnection) : IStudentRepor
                         row.ConstantItem(14).Height(14).Image(LogoBytes).FitArea();
                         row.ConstantItem(6);
                     }
-                    row.RelativeItem().AlignMiddle().Text("SiembraEdu · Sistema Integral de Atención Educativa")
+                    row.RelativeItem().AlignMiddle().Text("SiembraEdu · Sistema Institucional de Apoyo Educativo")
                         .FontSize(7).FontColor(Slate);
                     row.RelativeItem().AlignRight().AlignMiddle().Text(x =>
                     {
@@ -392,10 +392,10 @@ public class StudentReportPdfService(IDbConnection dbConnection) : IStudentRepor
         "EN_REVISION" => "En revisión",
         "FIRMADA" => "Firmada",
         "ENTREGADA" => "Entregada",
-        "SIN_ALERTA" => "Sin alerta",
-        "LEVE" => "Leve",
-        "MODERADO" => "Moderado",
-        "SIGNIFICATIVO" => "Significativo",
+        "SIN_ALERTA" => "Sin seguimiento adicional",
+        "LEVE" => "Seguimiento regular",
+        "MODERADO" => "Seguimiento cercano",
+        "SIGNIFICATIVO" => "Seguimiento prioritario",
         _ => status?.Replace('_', ' ') ?? "Sin estado"
     };
 
