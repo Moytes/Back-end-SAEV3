@@ -97,6 +97,10 @@ builder.Services.AddScoped<IStudentSupportRepositorie, StudentSupportRepositorie
 builder.Services.AddScoped<IChatRepositorie, ChatRepositorie>();
 
 builder.Services.AddSignalR();
+builder.Services.AddScoped<FamilyFeedbackService>();
+builder.Services.AddScoped<ChatNotifier>();
+builder.Services.Configure<NotificationDeliveryOptions>(builder.Configuration.GetSection("Notifications"));
+builder.Services.AddHostedService<NotificationEmailWorker>();
 
 // ====================================================================
 // CONFIGURACIÓN JWT
@@ -132,7 +136,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
                 // Los WebSockets del navegador no pueden mandar headers: SignalR envía el
                 // JWT como ?access_token=, que solo se acepta en la ruta del hub.
-                if (string.IsNullOrEmpty(token) && context.HttpContext.Request.Path.StartsWithSegments(ChatHub.Path))
+                if (string.IsNullOrEmpty(token) && (context.HttpContext.Request.Path.StartsWithSegments(ChatHub.Path) || context.HttpContext.Request.Path.StartsWithSegments(NotificationsHub.Path)))
                     token = context.Request.Query["access_token"];
 
                 if (!string.IsNullOrEmpty(token))
@@ -204,6 +208,7 @@ app.UseAuthorization();
 
 app.MapControllers();
 app.MapHub<ChatHub>(ChatHub.Path);
+app.MapHub<NotificationsHub>(NotificationsHub.Path);
 
 app.MapGet("/", () => app.Environment.IsDevelopment()
         ? Results.Redirect("/scalar/v1")

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using Models.Request;
 using Repositories.IRepositories;
+using Services;
 using System.Security.Claims;
 
 namespace Controllers;
@@ -18,12 +19,14 @@ namespace Controllers;
 [Authorize(Roles = "DOCENTE, ESPECIALISTA, TUTOR")]
 public class ChatController(
     IChatRepositorie chatRepositorie,
-    IHubContext<ChatHub> hubContext) : ControllerBase
+    IHubContext<ChatHub> hubContext,
+    ChatNotifier chatNotifier) : ControllerBase
 {
     private const int MaxPageSize = 100;
 
     private readonly IChatRepositorie _chatRepositorie = chatRepositorie;
     private readonly IHubContext<ChatHub> _hubContext = hubContext;
+    private readonly ChatNotifier _chatNotifier = chatNotifier;
 
     /// <summary>Conversaciones del usuario, la más reciente primero, con mensajes sin leer.</summary>
     [HttpGet("canales")]
@@ -99,6 +102,9 @@ public class ChatController(
         await _hubContext.Clients
             .Groups(ChatHub.UserGroup(channel.DocenteId), ChatHub.UserGroup(channel.CounterpartId))
             .SendAsync(ChatHub.MessageEvent, message);
+
+        // Aviso en la campana del destinatario (no bloquea el envío si falla).
+        await _chatNotifier.NotifyNewMessage(channel, userId.Value);
 
         return Ok(message);
     }
